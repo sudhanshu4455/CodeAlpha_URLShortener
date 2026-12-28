@@ -1,0 +1,64 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>LinkLite — URL Shortener</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+  <main class="page">
+    <nav class="nav"><a class="brand" href="/">LinkLite<span>.</span></a><span class="tag">Simple URL Shortener</span></nav>
+    <section class="hero">
+      <div class="eyebrow">SHORTEN · SHARE · TRACK</div>
+      <h1>Make your links<br><span>short & simple.</span></h1>
+      <p class="intro">Turn long, complicated URLs into clean links that are easy to share.</p>
+
+      <form class="shorten-form" method="POST" action="/">
+        <label class="sr-only" for="url">Paste your long URL</label>
+        <input id="url" name="url" type="text" placeholder="Paste your long URL here..." required>
+        <button type="submit">Shorten URL <span aria-hidden="true">→</span></button>
+      </form>
+
+      {% with messages = get_flashed_messages(with_categories=true) %}
+        {% if messages %}
+          {% for category, message in messages %}
+            <div class="notice {{ category }}">{{ message }}</div>
+          {% endfor %}
+        {% endif %}
+      {% endwith %}
+
+      {% if short_url %}
+      <section class="result" aria-live="polite">
+        <div class="result-label">YOUR SHORT LINK</div>
+        <div class="result-row">
+          <a id="shortLink" href="{{ short_url }}" target="_blank" rel="noopener">{{ short_url }}</a>
+          <button class="copy-btn" type="button" onclick="copyLink()">Copy</button>
+        </div>
+        <p class="original">Original: {{ original_url }}</p>
+        <span id="copyStatus" class="copy-status" aria-live="polite"></span>
+      </section>
+      {% endif %}
+
+      <div class="features">
+        <div><span class="feature-icon">↗</span><strong>Fast redirects</strong><small>Go straight to the destination.</small></div>
+        <div><span class="feature-icon">⌁</span><strong>Unique short codes</strong><small>Each link gets its own code.</small></div>
+        <div><span class="feature-icon">▤</span><strong>Database storage</strong><small>Links are saved with SQLite.</small></div>
+      </div>
+    </section>
+    <footer>Built with Python, Flask & SQLite · CodeAlpha Backend Internship Project</footer>
+  </main>
+  <script>
+    async function copyLink() {
+      const link = document.getElementById("shortLink").href;
+      const status = document.getElementById("copyStatus");
+      try {
+        await navigator.clipboard.writeText(link);
+        status.textContent = "Copied to clipboard!";
+      } catch (error) {
+        status.textContent = "Copy unavailable. Select and copy the link.";
+      }
+    }
+  </script>
+</body>
+</html>
